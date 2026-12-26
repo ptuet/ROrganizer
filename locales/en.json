@@ -41,13 +41,7 @@
     "shortcuts_only_in_dofus": "Shortcuts only work while Dofus is in front",
     "always_on_top": "Always on top",
     "always_on_top_note": "Best for using the app’s mini mode.",
-    "compact_grid": "Mini mode: buttons in a square (2×2)",
-    "npc_follow_leader": "NPC travel: follow the group leader",
-    "npc_follow_leader_hint": "Checked: every account teleports to the zaap, then the group leader turns on follow (Ctrl+W by default) and is the only one to walk; the others follow. Unchecked: each account walks by itself.",
-    "npc_follow_delay": "Pause",
-    "npc_follow_delay_hint": "Time given to the maps to load after the zaap, before the group leader turns on follow. Raise it if some accounts don’t follow: your PC needs more time to load the maps.",
-    "zaap_follow_leader": "Zaap: the group leader turns on follow on arrival",
-    "zaap_follow_leader_hint": "Checked: once every account has teleported, the group leader turns on follow (Ctrl+W by default), after the same pause as for NPCs. Unchecked: nothing more after the zaap."
+    "compact_grid": "Mini mode: buttons in a square (2×2)"
   },
   "tray": {
     "show": "Show",
@@ -75,24 +69,23 @@
     "title": "Zaap for every account",
     "search_hint": "Search a zaap…",
     "no_result": "No zaap found",
-    "hint": "Click or Enter: every account goes there · Esc to close"
+    "hint": "Click or Enter: the leader goes, the group follows · Esc to close"
   },
   "npc": {
     "title": "NPC for every account",
     "search_hint": "Search an NPC or an area…",
     "no_result": "No NPC found",
-    "hint": "Click or Enter: nearest zaap then travel · Esc to close"
+    "hint": "Click or Enter: the leader goes, the group follows · Esc to close"
   },
   "settings": {
     "tab_options": "Options",
     "tab_about": "About",
     "tab_group": "Multi-account",
-    "more_in_group": "Group leader, follow after a zaap or to an NPC, game keys: in the Multi-account tab."
+    "more_in_group": "Group leader, game key: in the Multi-account tab."
   },
   "game_keys": {
-    "intro": "The keys ROrganizer presses in Dofus for the invite, zaap and NPC buttons. Use the same as in the game’s shortcuts.",
+    "intro": "The key ROrganizer presses in Dofus for the invite, zaap and NPC buttons. Use the same as in the game’s shortcuts.",
     "open_chat": "Open the chat",
-    "follow_leader": "Follow the group leader",
     "modal_title": "Game key",
     "prompt": "Press the key or combination used in Dofus",
     "cancel_hint": "Esc to cancel"
@@ -101,14 +94,14 @@
     "leader": "Group leader",
     "leader_first": "First of the list",
     "leader_offline": "%{name} (not launched)",
-    "keys": "Game keys"
+    "keys": "Game key"
   },
   "help": {
     "minimize_to_taskbar": "Checked: “–” minimizes the window to the taskbar, at the bottom of the screen, to keep the buttons one click away. Unchecked: it hides in the system tray, near the clock.",
     "shortcuts_only_in_dofus": "Checked: your shortcuts do nothing while you are in another application (browser, Discord…); the key works normally there. Unchecked: they work everywhere.",
     "always_on_top": "Checked: the window stays above all the others, even when you click Dofus. Unchecked: it goes behind, like a normal window.",
     "compact_grid": "Checked: the mini window lays its 4 buttons out on two rows, as a square. Unchecked: on a single row. The button next to the moon, at the top, switches to the mini window.",
-    "group_leader": "The account that invites the others, that the others follow after a zaap or to an NPC, and that the app comes back to after a group command. By default, the first of the list."
+    "group_leader": "The account that invites the others and that the app sends the zaap and NPC commands to. The others follow it if group follow is on in Dofus. By default, the first of the list."
   },
   "favorites": {
     "hint": "Star: favorite, at the top of the list (%{max} max)"

@@ -62,8 +62,7 @@ everything.
   listens for your shortcuts and brings the right window to the front.
 - **Only the "group invite", "zaap" and "NPC" buttons** send something
   to the game: they type `/invite <name>`, `/zaap x,y` or `/travel x,y`
-  in the chat for you and can press the "follow the group leader" key
-  (Ctrl+W by default), and only when you click them.
+  in the group leader's chat, and only when you click them.
 - **No keystrokes are logged**. Shortcuts are matched on the fly and
   immediately forgotten.
 - The only file the app writes is **its own settings** (your shortcuts,
@@ -90,12 +89,12 @@ everything.
 - 📊 **Windows taskbar sorting** in the same order, in one click
 - 👥 **Group invite**: the group leader invites all the others (the
   first of the list by default, your choice in the settings)
-- 🌀 **Zaap for everyone**: search a zaap by name and all your accounts
-  teleport there (`/zaap`, Dofus 3.7+); the group leader then turns on
-  follow (option)
-- 🧭 **Travel to an NPC**: search ~1,800 NPCs by name or area; all your
-  accounts go to the nearest zaap, then the group leader travels
-  (`/travel`) and the others follow (option)
+- 🌀 **Zaap for everyone**: search a zaap by name; the group leader
+  teleports there (`/zaap`) and the accounts following them take the zaap
+  automatically (Dofus 3.8+, group follow turned on in game)
+- 🧭 **Travel to an NPC**: search ~1,800 NPCs by name or area; the group
+  leader travels there (`/travel`, which takes the useful zaaps) and the
+  others follow
 - ⭐ **Favorites**: up to 5 zaaps and 5 NPCs pinned at the top of their
   list
 - 🔳 **Mini mode**: a small bar with the NPC, zaap and invite buttons,
@@ -145,18 +144,20 @@ in the background until you press one of your shortcuts.
 **Could I get banned for using this?**
 For switching accounts, ROrganizer **does not interact with Dofus**: it
 brings a window to the front, exactly like `Alt+Tab`. The **group
-invite**, **zaap** and **NPC** buttons go further: they type chat
-commands in several accounts from a single click. Ankama publishes no
-clear rule on this, and an action that acts on several accounts at once
-is the most sensitive area. If you want to avoid any risk, use the
+invite**, **zaap** and **NPC** buttons go further: they type
+commands in the group leader's chat. Ankama publishes no clear rule on
+this. If you want to avoid any risk, use the
 [vanilla version](#vanilla-version). In any case, using third-party
 tools is at your own risk regarding Ankama's terms of service.
 
 **The invite, zaap and NPC buttons do nothing, or open the game menu?**
-The app opens the chat with **Space** and turns on leader follow with
-**Ctrl+W**, Dofus's default keys. If you changed them in the game's
-shortcuts, set the same ones in the **Multi-account** tab of the
-settings (the gear).
+The app opens the chat with **Space**, Dofus's default key. If you changed
+it in the game's shortcuts, set the same one in the **Multi-account** tab
+of the settings (the gear).
+
+**The leader leaves, but the other accounts don't follow?**
+The accounts must be in the same group, with leader follow turned on in
+Dofus (**Ctrl+W** by default). ROrganizer no longer turns it on itself.
 
 **Do shortcuts work while I'm in-game?**
 Yes. Shortcuts are listened to **at the Windows system level**, so they

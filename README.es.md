@@ -63,8 +63,8 @@ Dofus, eso lo cambia todo.
   escucha tus atajos y trae la ventana correcta al frente.
 - **Solo los botones «invitar al grupo», «zaap» y «PNJ»** envían algo
   al juego: escriben por ti `/invite <nombre>`, `/zaap x,y` o
-  `/travel x,y` en el chat y pueden pulsar la tecla «seguir al jefe de grupo»
-  (Ctrl+W por defecto), y solo cuando haces clic en ellos.
+  `/travel x,y` en el chat del jefe de grupo, y solo cuando haces clic
+  en ellos.
 - **No se registra ninguna pulsación de tecla**. Los atajos se
   identifican al vuelo y se olvidan al instante.
 - El único archivo que la app escribe es **su propia configuración**
@@ -92,12 +92,12 @@ Dofus, eso lo cambia todo.
   clic
 - 👥 **Invitación de grupo**: el jefe de grupo invita a todos los demás
   (por defecto el primero de la lista, a elegir en los ajustes)
-- 🌀 **Zaap para todos**: busca un zaap por su nombre y todas tus cuentas
-  se teletransportan allí (`/zaap`, Dofus 3.7+); después el jefe de
-  grupo activa el seguimiento (opción)
+- 🌀 **Zaap para todos**: busca un zaap por su nombre; el jefe de grupo
+  se teletransporta allí (`/zaap`) y las cuentas que lo siguen toman el
+  zaap automáticamente (Dofus 3.8+, seguimiento de grupo activado en el juego)
 - 🧭 **Trayecto hacia un PNJ**: busca entre ~1 800 PNJ por nombre o por
-  zona; todas tus cuentas van al zaap más cercano, luego el jefe de grupo hace
-  el trayecto (`/travel`) y los demás lo siguen (opción)
+  zona; el jefe de grupo hace el trayecto (`/travel`, que toma los zaaps
+  útiles) y los demás lo siguen
 - ⭐ **Favoritos**: hasta 5 zaaps y 5 PNJ fijados arriba de su lista
 - 🔳 **Modo mini**: una pequeña barra con los botones PNJ, zaap e
   invitación, para dejar encima del juego (opción «Siempre en primer
@@ -147,19 +147,21 @@ silenciosa en segundo plano hasta que pulsas un atajo.
 **¿Puedo ser baneado por usarla?**
 Para cambiar de cuenta, ROrganizer **no interactúa con Dofus**: trae una
 ventana al frente, exactamente como `Alt+Tab`. Los botones **invitación
-de grupo**, **zaap** y **PNJ** van más allá: escriben comandos de chat
-en varias cuentas a partir de un solo clic. Ankama no publica ninguna
-regla clara sobre esto, y una acción que actúa sobre varias cuentas a la
-vez es la zona más sensible. Si quieres evitar cualquier riesgo, usa la
+de grupo**, **zaap** y **PNJ** van más allá: escriben comandos en
+el chat del jefe de grupo. Ankama no publica ninguna regla clara sobre
+esto. Si quieres evitar cualquier riesgo, usa la
 [versión vanilla](#versión-vanilla). En cualquier caso, el uso de
 herramientas de terceros es bajo tu propia responsabilidad respecto a
 las condiciones de uso de Ankama.
 
 **¿Los botones invitación, zaap y PNJ no hacen nada, o abren el menú del juego?**
-La app abre el chat con **Espacio** y activa el seguimiento del jefe
-de grupo con **Ctrl+W**, las teclas por defecto de Dofus. Si las cambiaste en los
-atajos del juego, pon las mismas en la pestaña **Multicuenta** de los
-ajustes (el engranaje).
+La app abre el chat con **Espacio**, la tecla por defecto de Dofus. Si la
+cambiaste en los atajos del juego, pon la misma en la pestaña
+**Multicuenta** de los ajustes (el engranaje).
+
+**¿El jefe se va, pero las demás cuentas no lo siguen?**
+Las cuentas deben estar en el mismo grupo, con el seguimiento del jefe
+activado en Dofus (**Ctrl+W** por defecto). ROrganizer ya no lo activa.
 
 **¿Funcionan los atajos cuando estoy en el juego?**
 Sí. Los atajos se escuchan **a nivel global de Windows**, así que

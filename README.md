@@ -66,9 +66,8 @@ tout.
   bonne fenêtre devant.
 - **Seuls les boutons « invitation de groupe », « zaap » et « PNJ »**
   envoient quelque chose au jeu : ils tapent pour toi `/invite <pseudo>`,
-  `/zaap x,y` ou `/travel x,y` dans le chat et peuvent appuyer sur la
-  touche « suivre le chef » (Ctrl+W par défaut), et seulement quand tu
-  cliques dessus.
+  `/zaap x,y` ou `/travel x,y` dans le chat du chef de groupe, et
+  seulement quand tu cliques dessus.
 - **Aucune frappe clavier n'est enregistrée**. Les raccourcis sont
   identifiés à la volée puis oubliés.
 - Le seul fichier que l'app écrit, c'est **sa propre configuration**
@@ -96,12 +95,12 @@ tout.
 - 📊 **Tri de la barre des tâches** Windows dans le même ordre, d'un clic
 - 👥 **Invitation de groupe** : le chef de groupe invite tous les autres
   (par défaut le premier de la liste, au choix dans les réglages)
-- 🌀 **Zaap pour tous** : cherche un zaap par son nom, et tous tes comptes
-  s'y téléportent (`/zaap`, Dofus 3.7+) ; le chef de groupe active
-  ensuite le suivi (option)
+- 🌀 **Zaap pour tous** : cherche un zaap par son nom ; le chef de groupe
+  s'y téléporte (`/zaap`) et les comptes qui le suivent prennent le zaap
+  automatiquement (Dofus 3.8+, suivi de groupe activé en jeu)
 - 🧭 **Trajet vers un PNJ** : cherche parmi ~1 800 PNJ par nom ou par
-  zone ; tous tes comptes vont au zaap le plus proche, puis le chef de
-  groupe fait le trajet (`/travel`) et les autres le suivent (option)
+  zone ; le chef de groupe fait le trajet (`/travel`, qui prend les zaaps
+  utiles) et les autres le suivent
 - ⭐ **Favoris** : jusqu'à 5 zaaps et 5 PNJ épinglés en haut de leur
   liste
 - 🔳 **Mode miniature** : une petite barre avec les boutons PNJ, zaap et
@@ -155,18 +154,20 @@ raccourcis.
 Pour le changement de compte, ROrganizer **n'interagit pas avec
 Dofus** : il fait passer une fenêtre devant, exactement comme
 `Alt+Tab`. Les boutons **invitation de groupe**, **zaap** et **PNJ** vont plus
-loin : ils tapent des commandes de chat dans plusieurs comptes à partir
-d'un seul clic. Ankama ne publie pas de règle claire sur ce point, et
-une action qui agit sur plusieurs comptes à la fois est la zone la plus
-sensible. Si tu veux éviter tout risque, utilise la [version vanilla](#version-vanilla).
+loin : ils tapent des commandes dans le chat du chef de groupe. Ankama ne
+publie pas de règle claire sur ce point. Si tu veux éviter tout risque, utilise la [version vanilla](#version-vanilla).
 Dans tous les cas, l'utilisation d'outils tiers reste à tes risques au
 regard des conditions générales d'utilisation d'Ankama.
 
 **Les boutons invitation, zaap et PNJ ne font rien, ou ouvrent le menu du jeu ?**
-L'app ouvre le chat avec **Espace** et active le suivi du chef avec
-**Ctrl+W**, les touches par défaut de Dofus. Si tu les as changées dans
-les raccourcis du jeu, mets les mêmes dans l'onglet **Multicompte** des
-réglages (l'engrenage).
+L'app ouvre le chat avec **Espace**, la touche par défaut de Dofus. Si tu
+l'as changée dans les raccourcis du jeu, mets la même dans l'onglet
+**Multicompte** des réglages (l'engrenage).
+
+**Le chef part, mais les autres comptes ne le suivent pas ?**
+Les comptes doivent être dans le même groupe, avec le suivi du chef activé
+dans Dofus (**Ctrl+W** par défaut). ROrganizer n'active plus ce suivi
+lui-même.
 
 **Mes raccourcis marchent-ils pendant que je suis en jeu ?**
 Oui. Les raccourcis sont écoutés **au niveau global de Windows**,

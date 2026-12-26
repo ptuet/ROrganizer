@@ -156,13 +156,6 @@ pub struct App {
     shortcuts_only_in_dofus: bool,
     /// Window kept above every other one (option, off by default).
     always_on_top: bool,
-    /// NPC travel: follow the group leader instead of each one walking.
-    npc_follow_leader: bool,
-    /// Group zaap: the leader turns on follow at the end (setting).
-    zaap_follow_leader: bool,
-    /// Pause before the leader's follow shortcut, in ms (setting).
-    npc_follow_delay_ms: u32,
-    /// Keys of the game pressed by the chat commands (settings).
     game_keys: crate::game_keys::GameKeys,
     /// Account that invites, walks and is followed; `None` = first of the list.
     group_leader: Option<SlotKey>,
@@ -244,12 +237,6 @@ impl App {
         // Off by default: the window is created normal (main.rs) and only
         // raised above the others when the user asked for it.
         let always_on_top = stored.as_ref().is_some_and(|c| c.always_on_top);
-        let npc_follow_leader = stored.as_ref().is_none_or(|c| c.npc_follow_leader);
-        let zaap_follow_leader = stored.as_ref().is_none_or(|c| c.zaap_follow_leader);
-        let npc_follow_delay_ms = stored
-            .as_ref()
-            .map_or(crate::npcs::FOLLOW_DELAY_DEFAULT_MS, |c| c.npc_follow_delay_ms)
-            .clamp(crate::npcs::FOLLOW_DELAY_MIN_MS, crate::npcs::FOLLOW_DELAY_MAX_MS);
         let game_keys = stored.as_ref().map(|c| c.game_keys).unwrap_or_default();
         let group_leader = stored.as_ref().and_then(|c| c.group_leader.clone());
         let favorite_zaaps = crate::favorites::clean(
@@ -343,9 +330,6 @@ impl App {
             minimize_to_taskbar,
             shortcuts_only_in_dofus,
             always_on_top,
-            npc_follow_leader,
-            zaap_follow_leader,
-            npc_follow_delay_ms,
             game_keys,
             group_leader,
             game_key_capture: None,
@@ -617,49 +601,33 @@ impl App {
         win::taskbar::reorder_taskbar(hwnds, move || ctx.request_repaint());
     }
 
-    /// From the group leader, sends `/invite <name>` for every
-    /// other launched account.
+    /// The group leader sends `/invite <name>` for every other launched
+    /// account.
     pub fn invite_group(&self, ctx: &egui::Context) {
-        let accounts = self.group_accounts();
-        let Some(((_, leader), others)) = accounts.split_first() else {
+        let names = self.group_accounts().into_iter().skip(1).map(|(name, _)| name);
+        let names: Vec<SlotKey> = names.collect();
+        self.send_from_leader(ctx, win::chat::invite_commands(names.iter().map(String::as_str)));
+    }
+
+    /// Only the group leader types `/zaap x,y`: since Dofus 3.8 the accounts
+    /// following them in the group take the zaap by themselves.
+    pub fn zaap_all(&self, ctx: &egui::Context, zaap: &crate::zaaps::Zaap) {
+        self.send_from_leader(ctx, vec![zaap.command()]);
+    }
+
+    /// Only the group leader types `/travel x,y` (Dofus 3.8 takes the useful
+    /// zaaps on the way), the others follow.
+    pub fn npc_travel_all(&self, ctx: &egui::Context, npc: &crate::npcs::Npc) {
+        self.send_from_leader(ctx, vec![npc.command()]);
+    }
+
+    /// Types chat commands in the group leader's window.
+    fn send_from_leader(&self, ctx: &egui::Context, commands: Vec<String>) {
+        let Some((_, leader)) = self.group_accounts().into_iter().next() else {
             return;
         };
-        let commands = win::chat::invite_commands(others.iter().map(|(name, _)| name.as_str()));
         let ctx = ctx.clone();
-        let plan = vec![win::chat::Action::Type(*leader, commands)];
-        win::chat::send_plan(plan, self.game_keys, None, move || {
-            ctx.request_repaint()
-        });
-    }
-
-    /// Every launched account types `/zaap x,y`, in list order, then the
-    /// group leader comes back to the front.
-    pub fn zaap_all(&self, ctx: &egui::Context, zaap: &crate::zaaps::Zaap) {
-        let follow = self
-            .zaap_follow_leader
-            .then(|| Duration::from_millis(u64::from(self.npc_follow_delay_ms)));
-        let plan = zaap.plan(&self.group_hwnds(), follow);
-        self.run_plan(ctx, plan);
-    }
-
-    /// Every launched account goes to the NPC: each one teleports and walks,
-    /// or (option) everyone teleports and follows the group leader, the
-    /// only one to walk. The leader comes back to the front.
-    pub fn npc_travel_all(&self, ctx: &egui::Context, npc: &crate::npcs::Npc) {
-        let follow = self
-            .npc_follow_leader
-            .then(|| Duration::from_millis(u64::from(self.npc_follow_delay_ms)));
-        let plan = crate::npcs::travel_plan(npc, &self.group_hwnds(), follow);
-        self.run_plan(ctx, plan);
-    }
-
-    /// Runs a chat plan, then brings the group leader back to the front.
-    fn run_plan(&self, ctx: &egui::Context, plan: Vec<win::chat::Action>) {
-        let leader = self.group_hwnds().first().copied();
-        let ctx = ctx.clone();
-        win::chat::send_plan(plan, self.game_keys, leader, move || {
-            ctx.request_repaint()
-        });
+        win::chat::send(leader, commands, self.game_keys, move || ctx.request_repaint());
     }
 
     /// Launched accounts, group leader first, then the others in list order.
@@ -719,40 +687,6 @@ impl App {
         }
         self.game_key_capture = None;
         self.show_about = true;
-    }
-
-    pub fn npc_follow_delay_ms(&self) -> u32 {
-        self.npc_follow_delay_ms
-    }
-
-    pub fn set_npc_follow_delay_ms(&mut self, ms: u32) {
-        let ms = ms.clamp(crate::npcs::FOLLOW_DELAY_MIN_MS, crate::npcs::FOLLOW_DELAY_MAX_MS);
-        if self.npc_follow_delay_ms != ms {
-            self.npc_follow_delay_ms = ms;
-            self.mark_dirty();
-        }
-    }
-
-    pub fn npc_follow_leader(&self) -> bool {
-        self.npc_follow_leader
-    }
-
-    pub fn set_npc_follow_leader(&mut self, on: bool) {
-        if self.npc_follow_leader != on {
-            self.npc_follow_leader = on;
-            self.mark_dirty();
-        }
-    }
-
-    pub fn zaap_follow_leader(&self) -> bool {
-        self.zaap_follow_leader
-    }
-
-    pub fn set_zaap_follow_leader(&mut self, on: bool) {
-        if self.zaap_follow_leader != on {
-            self.zaap_follow_leader = on;
-            self.mark_dirty();
-        }
     }
 
     pub fn open_npc(&mut self) {
@@ -952,9 +886,6 @@ impl App {
             minimize_to_taskbar: self.minimize_to_taskbar,
             shortcuts_only_in_dofus: self.shortcuts_only_in_dofus,
             always_on_top: self.always_on_top,
-            npc_follow_leader: self.npc_follow_leader,
-            zaap_follow_leader: self.zaap_follow_leader,
-            npc_follow_delay_ms: self.npc_follow_delay_ms,
             game_keys: self.game_keys,
             group_leader: self.group_leader.clone(),
             favorite_zaaps: self.favorite_zaaps.clone(),
@@ -1027,7 +958,9 @@ impl App {
     }
 
     /// Resize the OS window to fit the current content height. Width stays
-    /// fixed at 340. Height clamped to [280, 600].
+    /// fixed at 340. Height between 280 and what the screen can show (taskbar
+    /// excluded): past that, the account list scrolls (`main_view`) so the
+    /// activate button always stays visible.
     ///
     /// We can't rely on `ctx.used_rect()` here: when the viewport is too
     /// small the activate button overflows below the panel, doesn't get
@@ -1044,35 +977,16 @@ impl App {
         // activate button by ~10 px, hidden until now by the hint under
         // that button (gone since it no longer puts the window away).
         const EMPTY_STATE: f32 = 64.0; // measured: same 16 px under the button as with accounts
-        const CYCLE_HEAD: f32 = 32.0; // separator + label + spacing
-        const CYCLE_BLOCK: f32 = 2.0 * ROW + 4.0; // 2 rows + small slack
         const SUMMARY_GAP: f32 = 10.0;
-        const TAIL_PAD: f32 = 12.0;
-        // Banner: 6 leading space + 16 frame inner_margin + 14 per line.
-        const BANNER_BASE: f32 = 22.0;
-        const BANNER_PER_LINE: f32 = 14.0;
-        // Activate/deactivate full-width button.
-        const TOGGLE_BUTTON: f32 = 46.0;
 
         let n_accounts = self.windows.load().len() as f32;
         let list_h = if n_accounts > 0.0 { n_accounts * ROW } else { EMPTY_STATE };
-        let n_conflicts = self.conflicting_triggers().len() as f32;
-        let banner_h = if n_conflicts > 0.0 {
-            BANNER_BASE + n_conflicts * BANNER_PER_LINE
-        } else {
-            0.0
-        };
-        let toggle_h = TOGGLE_BUTTON;
         let desired_content = TITLE_BAR
             + PANEL_PAD
             + SUMMARY
             + SUMMARY_GAP
             + list_h
-            + banner_h
-            + CYCLE_HEAD
-            + CYCLE_BLOCK
-            + toggle_h
-            + TAIL_PAD;
+            + ui::main_view::below_list_height(self.conflicting_triggers().len());
         // While the About card (or the zaap picker, shorter) is open we force
         // the viewport at least that tall so the card doesn't get clipped at
         // the bottom — a clipped close button would look like a broken modal.
@@ -1082,7 +996,8 @@ impl App {
         if self.show_about || picker_open {
             desired = desired.max(ABOUT_MIN);
         }
-        let desired = desired.clamp(280.0, 600.0);
+        let screen = tray::main_hwnd().and_then(win::placement::work_area_height);
+        let desired = desired.min(screen.unwrap_or(600.0)).max(280.0);
 
         // Mini window: just the button bar, grown to fit the picker while one
         // is open (the picker card is drawn over the whole window).
@@ -1185,6 +1100,11 @@ impl App {
             ctx.send_viewport_cmd(egui::ViewportCommand::MinInnerSize(min));
             ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(size));
             self.last_synced_size = size;
+            // Accounts launched one after the other make the window grow
+            // downwards: keep its bottom (the activate button) on screen.
+            if let Some(hwnd) = tray::main_hwnd().filter(|_| !self.compact) {
+                win::placement::keep_bottom_on_screen(hwnd, size.y);
+            }
         }
     }
 }

@@ -1,5 +1,5 @@
 //! Settings modal (gear button in the header), in three tabs: options,
-//! multi-account commands (leader, NPC follow, keys of the game), about.
+//! multi-account commands (leader, keys of the game), about.
 //! Every option has a "?" that unfolds its explanation under it.
 //!
 //! Layout follows the same backdrop + centred card pattern as
@@ -287,7 +287,7 @@ fn options_tab(ui: &mut egui::Ui, ctx: &egui::Context, app: &mut App, theme: The
     );
 }
 
-/// Group commands: leader, NPC follow, keys of the game. Returns the
+/// Group commands: leader, keys of the game. Returns the
 /// game key to capture when one of its rows was clicked.
 fn group_tab(ui: &mut egui::Ui, app: &mut App, theme: Theme) -> Option<GameKeyTarget> {
     let mut capture = None;
@@ -303,48 +303,14 @@ fn group_tab(ui: &mut egui::Ui, app: &mut App, theme: Theme) -> Option<GameKeyTa
             leader_combo(ui, app);
             ui.add_space(10.0);
 
-            // Group zaap / NPC travel: follow the leader, and the pause
-            // before it (shared by both).
-            let mut zaap_follow = app.zaap_follow_leader();
-            option_row(ui, theme, "zaap_follow", &t!("about.zaap_follow_leader_hint"), |ui| {
-                if checkbox(ui, theme, &mut zaap_follow, &t!("about.zaap_follow_leader")) {
-                    app.set_zaap_follow_leader(zaap_follow);
-                }
-            });
-            let mut follow = app.npc_follow_leader();
-            option_row(ui, theme, "follow", &t!("about.npc_follow_leader_hint"), |ui| {
-                if checkbox(ui, theme, &mut follow, &t!("about.npc_follow_leader")) {
-                    app.set_npc_follow_leader(follow);
-                }
-            });
-            let mut secs = app.npc_follow_delay_ms() as f32 / 1000.0;
-            option_row(ui, theme, "pause", &t!("about.npc_follow_delay_hint"), |ui| {
-                let min = crate::npcs::FOLLOW_DELAY_MIN_MS as f32 / 1000.0;
-                let max = crate::npcs::FOLLOW_DELAY_MAX_MS as f32 / 1000.0;
-                let slider = egui::Slider::new(&mut secs, min..=max)
-                    .step_by(0.1)
-                    .fixed_decimals(1)
-                    .suffix(" s")
-                    .text(t!("about.npc_follow_delay").to_string());
-                if ui.add_enabled(follow || zaap_follow, slider).changed() {
-                    app.set_npc_follow_delay_ms((secs * 1000.0).round() as u32);
-                }
-            });
-            ui.add_space(10.0);
-
             // Keys of the game.
             option_row(ui, theme, "keys", &t!("game_keys.intro"), |ui| {
                 section_label(ui, theme, &t!("group.keys"));
             });
             let keys = app.game_keys();
-            for (target, label) in [
-                (GameKeyTarget::OpenChat, t!("game_keys.open_chat")),
-                (GameKeyTarget::FollowLeader, t!("game_keys.follow_leader")),
-            ] {
-                if key_row(ui, theme, &label, &keys.get(target).label()).clicked() {
-                    capture = Some(target);
-                }
-                ui.add_space(6.0);
+            let target = GameKeyTarget::OpenChat;
+            if key_row(ui, theme, &t!("game_keys.open_chat"), &keys.get(target).label()).clicked() {
+                capture = Some(target);
             }
         });
     capture

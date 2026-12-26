@@ -1,4 +1,4 @@
-"""Regenerates src/npcs.rs (NPC positions + zaap to start from) from DofusDB.
+"""Regenerates src/npcs.rs (NPC positions) from DofusDB.
 
 DofusDB (https://dofusdb.fr) is a community database extracted from the game
 files. The client data has no NPC spawn positions; quest objectives do: every
@@ -6,9 +6,8 @@ files. The client data has no NPC spawn positions; quest objectives do: every
 names the NPC and the map it stands on. Same idea as other Dofus travel
 tools, rebuilt here from DofusDB's public API only.
 
-The zaap to start from is the one the game associates with the NPC's
-subarea (`associatedZaapMapId`, as in the in-game travel suggestion), else
-the nearest zaap of the same super area (world).
+Zaaps are only used here to drop NPCs whose coordinates are unrelated to the
+world map (too far from any zaap); the game picks the zaap (Dofus 3.8+).
 
 Run by hand when the game adds NPCs — never at build time (no network in
 the build, cf. CLAUDE.md "Audit supply-chain"):
@@ -136,14 +135,14 @@ for npc, x, y, sub in spots:
     if (z["x"] - x) ** 2 + (z["y"] - y) ** 2 > MAX_ZAAP_DISTANCE**2:
         continue
     area = (subareas.get(sub) or {}).get("name", {}).get("fr", "")
-    rows.add((name, area, x, y, z["x"], z["y"]))
+    rows.add((name, area, x, y))
 
 rows = sorted(rows, key=lambda r: (r[0].lower(), r[1].lower(), r[2], r[3]))
 print(f"{len(spots)} positions, {len(rows)} NPC entries", file=sys.stderr)
 print("pub const NPCS: &[Npc] = &[")
-for name, area, x, y, zx, zy in rows:
+for name, area, x, y in rows:
     print(
         f"    Npc {{ name: {rust_str(name)}, area: {rust_str(area)}, "
-        f"x: {x}, y: {y}, zaap: ({zx}, {zy}) }},"
+        f"x: {x}, y: {y} }},"
     )
 print("];")

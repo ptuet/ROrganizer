@@ -34,19 +34,8 @@ pub struct StoredConfig {
     /// older JSONs → false: a normal window, also for existing users.
     #[serde(default)]
     pub always_on_top: bool,
-    /// NPC travel: everyone teleports and follows the group leader (Ctrl+W),
-    /// the only one to walk. Off → each account walks by itself. Missing → on.
-    #[serde(default = "default_true")]
-    pub npc_follow_leader: bool,
-    /// Group zaap: once everyone has teleported, the leader turns on group
-    /// follow. Off → nothing after the teleport. Missing → on.
-    #[serde(default = "default_true")]
-    pub zaap_follow_leader: bool,
-    /// Pause before the leader's follow shortcut, in ms (0.5–3 s).
-    #[serde(default = "default_follow_delay")]
-    pub npc_follow_delay_ms: u32,
-    /// Keys of the game ROrganizer presses itself (open chat, follow the
-    /// leader). Missing → the game's defaults.
+    /// Keys of the game ROrganizer presses itself (open chat).
+    /// Missing → the game's defaults.
     #[serde(default)]
     pub game_keys: crate::game_keys::GameKeys,
     /// Account that invites, walks and is followed; missing = first of the list.
@@ -75,10 +64,6 @@ pub struct StoredConfig {
 
 fn default_true() -> bool {
     true
-}
-
-fn default_follow_delay() -> u32 {
-    crate::npcs::FOLLOW_DELAY_DEFAULT_MS
 }
 
 /// `%APPDATA%\rorganizer\config.json` on Windows. Returns None on platforms
@@ -159,9 +144,6 @@ mod tests {
             minimize_to_taskbar: true,
             shortcuts_only_in_dofus: false,
             always_on_top: true,
-            npc_follow_leader: true,
-            zaap_follow_leader: true,
-            npc_follow_delay_ms: 1200,
             game_keys: crate::game_keys::GameKeys::default(),
             group_leader: Some("Dowoip".into()),
             favorite_zaaps: vec!["Port de Madrestam [7,-4]".into()],
@@ -230,9 +212,6 @@ mod tests {
         assert_eq!(loaded.minimize_to_taskbar, cfg.minimize_to_taskbar);
         assert_eq!(loaded.shortcuts_only_in_dofus, cfg.shortcuts_only_in_dofus);
         assert_eq!(loaded.always_on_top, cfg.always_on_top);
-        assert_eq!(loaded.npc_follow_leader, cfg.npc_follow_leader);
-        assert_eq!(loaded.zaap_follow_leader, cfg.zaap_follow_leader);
-        assert_eq!(loaded.npc_follow_delay_ms, cfg.npc_follow_delay_ms);
         assert_eq!(loaded.group_leader, cfg.group_leader);
         assert_eq!(loaded.favorite_zaaps, cfg.favorite_zaaps);
         assert_eq!(loaded.favorite_npcs, cfg.favorite_npcs);
@@ -243,17 +222,17 @@ mod tests {
     }
 
     #[test]
-    fn config_without_follow_fields_follows_the_leader() {
+    fn config_with_the_dropped_follow_fields_still_loads() {
+        // Saved up to 1.6.0, before Dofus 3.8 made the group follow by itself.
         let dir = tempdir().unwrap();
         let path = dir.path().join("config.json");
         let mut json = serde_json::to_value(sample_config()).unwrap();
         let obj = json.as_object_mut().unwrap();
-        obj.remove("npc_follow_leader");
-        obj.remove("zaap_follow_leader");
+        obj.insert("npc_follow_leader".into(), true.into());
+        obj.insert("zaap_follow_leader".into(), true.into());
+        obj.insert("npc_follow_delay_ms".into(), 1200.into());
         std::fs::write(&path, json.to_string()).unwrap();
-        let loaded = load(&path).expect("old config loads");
-        assert!(loaded.npc_follow_leader);
-        assert!(loaded.zaap_follow_leader);
+        assert!(load(&path).is_some());
     }
 
     #[test]

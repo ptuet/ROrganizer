@@ -1,6 +1,6 @@
 //! Keys of the game that ROrganizer presses itself in the Dofus windows
-//! (group invite, zaap, NPC travel): opening the chat and "follow the group
-//! leader". Players can rebind them in Dofus, so they are settings too.
+//! (group invite, zaap, NPC travel): opening the chat. Players can rebind it
+//! in Dofus, so it is a setting too.
 
 use serde::{Deserialize, Serialize};
 
@@ -41,8 +41,6 @@ impl GameKey {
 pub struct GameKeys {
     #[serde(default = "default_open_chat")]
     pub open_chat: GameKey,
-    #[serde(default = "default_follow_leader")]
-    pub follow_leader: GameKey,
 }
 
 /// Space: what opens the chat in the author's client (Enter did nothing).
@@ -50,14 +48,9 @@ fn default_open_chat() -> GameKey {
     GameKey::plain(0x20)
 }
 
-/// Ctrl+W: the game's default "follow the group leader" shortcut.
-fn default_follow_leader() -> GameKey {
-    GameKey { vk: 0x57, ctrl: true, shift: false, alt: false }
-}
-
 impl Default for GameKeys {
     fn default() -> Self {
-        Self { open_chat: default_open_chat(), follow_leader: default_follow_leader() }
+        Self { open_chat: default_open_chat() }
     }
 }
 
@@ -65,21 +58,18 @@ impl Default for GameKeys {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum GameKeyTarget {
     OpenChat,
-    FollowLeader,
 }
 
 impl GameKeys {
     pub fn get(&self, target: GameKeyTarget) -> GameKey {
         match target {
             GameKeyTarget::OpenChat => self.open_chat,
-            GameKeyTarget::FollowLeader => self.follow_leader,
         }
     }
 
     pub fn set(&mut self, target: GameKeyTarget, key: GameKey) {
         match target {
             GameKeyTarget::OpenChat => self.open_chat = key,
-            GameKeyTarget::FollowLeader => self.follow_leader = key,
         }
     }
 }
@@ -89,10 +79,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn defaults_are_space_and_ctrl_w() {
+    fn default_is_space() {
         let keys = GameKeys::default();
         assert_eq!(keys.open_chat.label(), "Space");
-        assert_eq!(keys.follow_leader.label(), "Ctrl+W");
     }
 
     #[test]
@@ -102,12 +91,11 @@ mod tests {
     }
 
     #[test]
-    fn missing_fields_fall_back_to_the_defaults() {
+    fn missing_or_dropped_fields_still_load() {
         let keys: GameKeys = serde_json::from_str("{}").unwrap();
         assert_eq!(keys, GameKeys::default());
-        let keys: GameKeys = serde_json::from_str(r#"{"open_chat":{"vk":13}}"#).unwrap();
+        let keys: GameKeys = serde_json::from_str(r#"{"open_chat":{"vk":13},"follow_leader":{"vk":87}}"#).unwrap();
         assert_eq!(keys.open_chat, GameKey::plain(13));
-        assert_eq!(keys.follow_leader, GameKeys::default().follow_leader);
     }
 
     #[test]

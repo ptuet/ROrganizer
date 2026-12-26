@@ -474,7 +474,14 @@ petite indéfiniment.
 **Fix** : constantes magiques tunées (TITLE_BAR, ROW, etc. dans
 `App::apply_dynamic_height`). Solide même si moins élégant. Quand on
 ajoute un nouvel élément UI conditionnel (modal, banner...), penser à
-ajouter sa contribution dans le calcul.
+ajouter sa contribution dans le calcul (sous la liste des comptes :
+`main_view::below_list_height`).
+
+Hauteur maximale = zone de travail de l'écran, pas une constante : le
+plafond de 600 px cachait le bouton Activer à 8 comptes. Si l'écran est trop
+petit, la liste des comptes défile et le bouton reste visible. Une fenêtre
+qui grandit au-delà du bas de l'écran est remontée
+(`placement::keep_bottom_on_screen`).
 
 ### `.exe` icon dans Explorer
 
@@ -614,17 +621,15 @@ commandes ne fait que ralentir.
 
 ### Zaap pour tous les comptes (`main` uniquement)
 
-Bouton « portail » → fenêtre de recherche (`ui::zaap`) → chaque compte lancé
-tape `/zaap x,y` à tour de rôle (`win::chat::send_plan`), puis le chef de
-groupe revient devant. `/zaap` vérifié en jeu : téléporte sans
-confirmation, depuis n'importe quelle map.
+Bouton « portail » → fenêtre de recherche (`ui::zaap`) → **le chef de groupe
+seul** tape `/zaap x,y` (`win::chat::send`). Depuis Dofus 3.8, les membres
+en suivi automatique prennent le zaap derrière le chef.
 
-Option « Zaap : le chef de groupe active le suivi à l'arrivée »
-(`zaap_follow_leader`, activée par défaut) : après les `/zaap`, même
-pause que pour les PNJ (`npc_follow_delay_ms`, curseur partagé) puis la
-touche « suivre le chef » sur le chef de groupe. Plan pur et testé :
-`Zaap::plan`. La touche bascule le suivi, mais `/zaap` le coupe déjà
-(constaté en jeu) : pressée juste après, elle l'active toujours.
+L'app n'active plus le suivi : jusqu'à la 1.6.0, chaque compte tapait
+`/zaap` puis le chef pressait Ctrl+W (options `zaap_follow_leader`,
+`npc_follow_leader`, `npc_follow_delay_ms`, touche `follow_leader`, tous
+retirés ; un ancien `config.json` se charge toujours). Ne pas la presser à
+l'aveugle : elle **bascule** le suivi et couperait un suivi déjà actif.
 
 La liste (`src/zaaps.rs`, 45 zaaps) vient de **DofusDB** (indices de carte
 nommés « Zaap » + sous-zone = « Territoire » en jeu), générée **à la main**
@@ -642,20 +647,9 @@ Pièges rencontrés en la générant :
 ### PNJ pour tous les comptes (`main` uniquement)
 
 Bouton « repère » → fenêtre de recherche (`ui::npc`, sur le composant commun
-`ui::picker` partagé avec les zaaps) → chaque compte tape
-`/zaap zx,zy;/travel x,y` (forme utilisée par les outils de trajet Dofus,
-commandes enchaînées par `;`, Dofus 3.7+).
-
-Option « Trajet vers un PNJ : suivre le chef de groupe » (`npc_follow_leader`,
-activée par défaut) : tous font `/zaap`, pause réglable
-(`npc_follow_delay_ms`, curseur 0,5–3 s, 0,5 s par défaut — validé en jeu ;
-2,5 s était trop long ; un PC lent peut avoir besoin de plus pour charger
-les cartes), puis la touche « suivre le chef » (Ctrl+W par défaut, réglable
-dans l'onglet Multicompte, envoyée avec le scan code du layout) et
-`/travel` sur le chef de groupe seulement. Plan construit par `npcs::travel_plan` (pur, testé),
-exécuté par `win::chat::send_plan` qui prend des `Action` (taper, Ctrl+W,
-pause). Ctrl+W bascule le suivi, mais le `/zaap` qui précède l'a déjà
-coupé : la touche l'active donc toujours.
+`ui::picker` partagé avec les zaaps) → **le chef de groupe seul** tape
+`/travel x,y`. Depuis Dofus 3.8, `/travel` prend lui-même les zaaps utiles et
+le groupe suit : plus de zaap de départ dans la table.
 
 La liste (`src/npcs.rs`, 1 771 entrées) est générée **à la main** par
 `scripts/gen_npcs.py` depuis DofusDB. Les données du client n'ont **pas** la
@@ -664,11 +658,7 @@ position des PNJ : elle vient des **objectifs de quêtes** (types 1, 2, 3, 9,
 qui nomment le PNJ et sa carte. Un PNJ vu à plusieurs endroits a une entrée
 par endroit.
 
-Zaap de départ : le plus proche **de la même région** (`areaId`), sinon le
-zaap associé à la sous-zone par le jeu (`associatedZaapMapId`). Le zaap
-associé seul peut être loin (Forêt d'Amakna [3,12] → Rivage sufokien
-[10,22] alors que [-1,13] est à 4 cartes) ; la région évite de traverser la
-mer pour les îles. Entrées à plus de 25 cartes de leur zaap écartées :
+Entrées à plus de 25 cartes du zaap de leur région écartées par le script :
 donjons, événements, intérieurs aux coordonnées fictives.
 
 Projets similaires vus : Huzounet (outil PNJ, données non publiques) et
@@ -940,7 +930,6 @@ qu'une.
 - `ui::main_view::mix` : mélange gamma-correct (t=0/0.5/1, alpha,
   clamp).
 - `app::leader_first` : chef de groupe en tête, chef absent ignoré.
-- `zaaps` / `npcs` : recherche, commandes, plans de groupe
-  (`Zaap::plan`, `npcs::travel_plan`) avec et sans suivi du chef.
+- `zaaps` / `npcs` : recherche, commandes.
 - `favorites` : ordre, limite de 5, nettoyage des clés disparues.
 - `game_keys` : libellés, valeurs par défaut, lecture d'une config partielle.
