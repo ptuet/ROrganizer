@@ -9,6 +9,19 @@ use crate::theme::{self, Theme};
 use crate::triggers::{BindingTarget, SlotKey, Trigger};
 use crate::win::{self, DetectedWindow};
 
+/// Height of everything drawn under the account list: conflict banner, cycle
+/// section, activate button, bottom slack. Hand-tuned like the rest of
+/// `App::apply_dynamic_height`, which uses it too.
+pub(crate) fn below_list_height(n_conflicts: usize) -> f32 {
+    const CYCLE_HEAD: f32 = 32.0; // separator + label + spacing
+    const CYCLE_BLOCK: f32 = 96.0; // 2 rows of 46 + small slack
+    const TOGGLE_BUTTON: f32 = 46.0; // 10 space + 36 button
+    const TAIL_PAD: f32 = 12.0;
+    // Banner: 6 leading space + 16 frame inner_margin + 14 per line.
+    let banner = if n_conflicts > 0 { 22.0 + n_conflicts as f32 * 14.0 } else { 0.0 };
+    banner + CYCLE_HEAD + CYCLE_BLOCK + TOGGLE_BUTTON + TAIL_PAD
+}
+
 pub fn draw(ui: &mut egui::Ui, app: &mut App) {
     let theme = app.theme();
     let ctx = ui.ctx().clone();
@@ -47,7 +60,13 @@ pub fn draw(ui: &mut egui::Ui, app: &mut App) {
             if ordered.is_empty() {
                 draw_empty_state(ui, theme);
             } else {
-                draw_account_list(ui, theme, app, &mut ordered, &conflicts);
+                // Scrolls only when the window can't be tall enough (small
+                // screen): the activate button below must stay visible.
+                let max = (ui.available_height() - below_list_height(conflicts.len())).max(46.0);
+                egui::ScrollArea::vertical()
+                    .max_height(max)
+                    .auto_shrink([false, true])
+                    .show(ui, |ui| draw_account_list(ui, theme, app, &mut ordered, &conflicts));
             }
 
             draw_conflict_banner(ui, theme, &conflicts);

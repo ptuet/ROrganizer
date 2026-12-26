@@ -1,5 +1,5 @@
-//! Zaap picker: clicking a zaap (or Enter for the first match) sends every
-//! launched account there. Built on the shared `picker` modal.
+//! Zaap picker: clicking a zaap (or Enter for the first match) sends the
+//! group leader there, the others follow. Built on the shared `picker` modal.
 
 use eframe::egui;
 use rust_i18n::t;

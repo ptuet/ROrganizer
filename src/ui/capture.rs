@@ -133,7 +133,7 @@ fn card(
         });
 }
 
-/// Capture of a key of the game (open chat, follow the leader): a keyboard
+/// Capture of a key of the game (open chat): a keyboard
 /// key with Ctrl / Shift / Alt, no mouse. Esc cancels and keeps the key.
 fn draw_game_key(ctx: &egui::Context, app: &mut App, target: GameKeyTarget) {
     if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
@@ -146,7 +146,6 @@ fn draw_game_key(ctx: &egui::Context, app: &mut App, target: GameKeyTarget) {
     }
     let target_label = match target {
         GameKeyTarget::OpenChat => t!("game_keys.open_chat"),
-        GameKeyTarget::FollowLeader => t!("game_keys.follow_leader"),
     };
     card(
         ctx,

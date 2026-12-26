@@ -65,21 +65,50 @@ pub fn center(hwnd: isize, size: (f32, f32)) {
 /// differ (100 % / 125 %), and Windows rescales the window once it lands
 /// there, which would leave it off-centre.
 pub fn center_on(hwnd: isize, screen_of: isize, (w, h): (f32, f32)) {
+    if let Some((area, scale)) = work_area(screen_of) {
+        let size = ((w * scale).round() as i32, (h * scale).round() as i32);
+        move_to(hwnd, centered(area, size));
+    }
+}
+
+/// Work area (screen minus taskbar) of the monitor `hwnd` is on, and that
+/// monitor's scale.
+fn work_area(hwnd: isize) -> Option<(RECT, f32)> {
     let mut info = MONITORINFO {
         cbSize: size_of::<MONITORINFO>() as u32,
         ..Default::default()
     };
     let (mut dpi_x, mut dpi_y) = (96, 96);
     let ok = unsafe {
-        let monitor = MonitorFromWindow(HWND(screen_of as *mut _), MONITOR_DEFAULTTONEAREST);
+        let monitor = MonitorFromWindow(HWND(hwnd as *mut _), MONITOR_DEFAULTTONEAREST);
         let _ = GetDpiForMonitor(monitor, MDT_EFFECTIVE_DPI, &mut dpi_x, &mut dpi_y);
         GetMonitorInfoW(monitor, &mut info).as_bool()
     };
-    if ok {
-        let scale = dpi_x as f32 / 96.0;
-        let size = ((w * scale).round() as i32, (h * scale).round() as i32);
-        move_to(hwnd, centered(info.rcWork, size));
+    ok.then_some((info.rcWork, dpi_x as f32 / 96.0))
+}
+
+/// Height available on the window's screen, in logical points.
+pub fn work_area_height(hwnd: isize) -> Option<f32> {
+    let (area, scale) = work_area(hwnd)?;
+    Some((area.bottom - area.top) as f32 / scale)
+}
+
+/// Moves the window up if, once `height` (logical points) tall, its bottom
+/// would go past the work area.
+pub fn keep_bottom_on_screen(hwnd: isize, height: f32) {
+    let (Some((area, scale)), Some((x, y))) = (work_area(hwnd), position(hwnd)) else {
+        return;
+    };
+    let top = raised(area, y, (height * scale).round() as i32);
+    if top != y {
+        move_to(hwnd, (x, top));
     }
+}
+
+/// `y`, raised just enough for a window `h` tall to end inside `area`, never
+/// above its top.
+fn raised(area: RECT, y: i32, h: i32) -> i32 {
+    y.min((area.bottom - h).max(area.top))
 }
 
 /// Top-left corner that centres `size` in `area`, kept inside it when the
@@ -106,6 +135,14 @@ mod tests {
     #[test]
     fn follows_a_monitor_left_of_the_primary() {
         assert_eq!(centered(rect(-1280, 0, 0, 984), (340, 484)), (-810, 250));
+    }
+
+    #[test]
+    fn a_window_growing_past_the_bottom_is_raised() {
+        let area = rect(0, 0, 1920, 1040);
+        assert_eq!(raised(area, 300, 646), 300);
+        assert_eq!(raised(area, 600, 646), 394);
+        assert_eq!(raised(area, 600, 2000), 0);
     }
 
     #[test]

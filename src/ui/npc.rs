@@ -1,5 +1,5 @@
-//! NPC picker: clicking an NPC (or Enter for the first match) makes every
-//! launched account teleport to the nearest zaap then walk to the NPC.
+//! NPC picker: clicking an NPC (or Enter for the first match) makes the
+//! group leader travel to the NPC, the others follow.
 //! Built on the shared `picker` modal.
 
 use eframe::egui;
